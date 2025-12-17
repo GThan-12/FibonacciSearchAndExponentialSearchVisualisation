@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Algorithm Search Animator — Fibonacci & Exponential</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">≈</div>
+        <div>
+          <div class="title">Search Animator</div>
+          <div class="sub">Fibonacci & Exponential Search</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="navitem active" data-goto="s1">
+          <span>1.</span> Upload Dataset
+        </button>
+        <button class="navitem" data-goto="s2">
+          <span>2.</span> Choose Algorithm
+        </button>
+        <button class="navitem" data-goto="s3">
+          <span>3.</span> Choose Column
+        </button>
+        <button class="navitem" data-goto="s4">
+          <span>4.</span> Sorting Animation
+        </button>
+        <button class="navitem" data-goto="s5">
+          <span>5.</span> Search Target
+        </button>
+        <button class="navitem" data-goto="s6">
+          <span>6.</span> Results & Sorted Data
+        </button>
+      </nav>
+
+      <div class="sidefoot">
+        <button class="pill" id="themeBtn" title="Toggle theme">Theme</button>
+        <div class="hint">
+          <div><kbd>←</kbd><kbd>→</kbd> change slide</div>
+          <div><kbd>Esc</kbd> stop animation</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="searchbox">
+          <input id="pageSearch" placeholder="Search this page… (PDF-like)" />
+          <div class="searchBtns">
+            <span class="counter" id="searchCounter">0/0</span>
+            <button class="icon" id="prevHit" title="Prev">◀</button>
+            <button class="icon" id="nextHit" title="Next">▶</button>
+            <button class="icon" id="clearHit" title="Clear">×</button>
+          </div>
+        </div>
+        <button class="pill" id="resetAll">Reset</button>
+      </header>
+
+      <section class="slide" id="s1">
+        <h1>Upload CSV Dataset</h1>
+        <p class="lead">
+          Upload your CSV file. The app reads all rows, lists the columns, then
+          you choose which column to test (using 1, 2, 3, … just like your CLI
+          program).
+        </p>
+
+        <div class="card grid2">
+          <div>
+            <label class="label">CSV File</label>
+            <input type="file" id="csvFile" accept=".csv,text/csv" />
+            <div class="row mt12">
+              <button class="btn" id="readBtn">Read Dataset</button>
+              <span class="muted" id="readStatus">No file yet.</span>
+            </div>
+            <div class="mt12 note" id="readNote">
+              Tip: thousands of rows are fine — the charts are rendered with
+              Canvas.
+            </div>
+          </div>
+
+          <div>
+            <label class="label">Preview: first 5 rows (all columns)</label>
+            <div class="kvgrid" id="previewKV"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="s2">
+        <h1>Choose Algorithm</h1>
+        <p class="lead">Pick the search algorithm you want to animate.</p>
+
+        <div class="card">
+          <div class="row gap12 wrap">
+            <label class="radio">
+              <input type="radio" name="algo" value="fibonacci" checked />
+              <span>Fibonacci Search</span>
+            </label>
+            <label class="radio">
+              <input type="radio" name="algo" value="exponential" />
+              <span>Exponential Search</span>
+            </label>
+
+            <div class="spacer"></div>
+
+            <label class="small">
+              Speed
+              <select id="speedSel">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row gap12 wrap">
+            <div class="pillinfo">
+              Algorithm: <b id="algoName">Fibonacci Search</b>
+            </div>
+            <div class="pillinfo">
+              Status: <b id="globalStatus">Upload a CSV first</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="s3">
+        <h1>Choose the Column to Test</h1>
+        <p class="lead">
+          Columns are listed like your CLI program: numbered 1, 2, 3, … Enter a
+          column number, then process it (detect numeric/text, take all values
+          from that column).
+        </p>
+
+        <div class="card grid2">
+          <div>
+            <label class="label">Available columns</label>
+            <div class="cols" id="colsList"></div>
+
+            <div class="row mt12 gap12 wrap">
+              <label class="small">
+                Enter column number
+                <input
+                  id="colNum"
+                  type="number"
+                  min="1"
+                  step="1"
+                  placeholder="e.g. 5"
+                />
+              </label>
+              <button class="btn" id="processCol">Process Column</button>
+            </div>
+
+            <div class="mt12 note" id="colNote">
+              After processing: raw (unsorted) data and sorted data are prepared
+              for animation.
+            </div>
+          </div>
+
+          <div>
+            <label class="label">Selected column summary</label>
+            <pre class="code" id="colSummary">-</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="s4">
+        <h1>Sorting Animation</h1>
+        <p class="lead">
+          Left = before sort (unsorted). Click <b>Sort</b> to watch the bars
+          move into their sorted positions. After it finishes, the right chart
+          shows the fully sorted order (low → high).
+        </p>
+
+        <div class="card">
+          <div class="row gap12 wrap">
+            <button class="btn" id="sortRun">Sort (Animation)</button>
+            <button class="btn ghost" id="sortReplay">Replay Animation</button>
+            <button class="btn danger" id="sortStop">Stop</button>
+
+            <div class="spacer"></div>
+            <div class="pillinfo">Total rows: <b id="nRows">-</b></div>
+            <div class="pillinfo">Type: <b id="colType">-</b></div>
+          </div>
+
+          <div class="grid2 sortGrid mt12">
+            <div class="panel">
+              <div class="panelHead">Before Sort</div>
+              <div class="canvasWrap sortBefore">
+                <canvas id="canvasRaw"></canvas>
+                <div class="tooltip" id="tipRaw"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panelHead">After Sort</div>
+              <div class="canvasWrap sortAfter">
+                <canvas id="canvasSorted"></canvas>
+                <div class="tooltip" id="tipSorted"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="muted mt8">
+            Hover the bars to see <b>index</b> and <b>value</b>.
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="s5">
+        <h1>Target Search Animation</h1>
+        <p class="lead">
+          Search always runs on the <b>sorted data</b>. You can rerun it anytime
+          with a different target.
+        </p>
+
+        <div class="card">
+          <div class="grid2 searchGrid">
+            <div>
+              <label class="label">Target to search</label>
+              <input id="targetInput" placeholder="e.g. 42 / Gathan" />
+              <div class="row mt12 gap12 wrap">
+                <button class="btn" id="searchRun">Run Search Animation</button>
+                <button class="btn ghost" id="searchReplay">
+                  Replay (same target)
+                </button>
+                <button class="btn danger" id="searchStop">Stop</button>
+              </div>
+
+              <div class="mt12 note">
+                Text targets must match exactly (case-sensitive). Numeric
+                targets are compared as numbers.
+              </div>
+            </div>
+
+            <div>
+              <div class="grid3">
+                <div class="mini">
+                  <div class="miniLab">Iterations</div>
+                  <div class="miniVal" id="outIter">-</div>
+                </div>
+                <div class="mini">
+                  <div class="miniLab">Time (avg ms)</div>
+                  <div class="miniVal" id="outTime">-</div>
+                </div>
+                <div class="mini">
+                  <div class="miniLab">Index</div>
+                  <div class="miniVal" id="outIndex">-</div>
+                </div>
+              </div>
+
+              <div class="mt12 note">
+                Tip: hover the bars to view the exact <b>index</b> and
+                <b>value</b> (including index 0).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt12">
+          <div class="panel">
+            <div class="panelHead">Sorted Chart + Jump Trace</div>
+
+            <div class="canvasWrap searchXL">
+              <canvas id="canvasSearch"></canvas>
+              <div class="tooltip" id="tipSearch"></div>
+            </div>
+
+            <div class="hr"></div>
+
+            <label class="label">Step log</label>
+            <pre
+              class="code"
+              id="traceBox"
+              style="max-height: 340px; overflow: auto"
+            ></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="s6">
+        <h1>Results & Sorted Data</h1>
+        <p class="lead">
+          Download the sorted CSV, or display the full sorted dataset (all rows,
+          all columns).
+        </p>
+
+        <div class="card">
+          <div class="row gap12 wrap">
+            <button class="btn" id="downloadSorted">Download Sorted CSV</button>
+            <button class="btn" id="showAll">Show All Sorted Data</button>
+            <button class="btn ghost" id="hideAll">Hide</button>
+            <div class="spacer"></div>
+            <div class="pillinfo">Sorted rows: <b id="sortedCount">-</b></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div id="tableWrap" class="tableWrap hidden">
+            <div id="tableHead" class="tableHead">
+              <div>#</div>
+              <div>Value</div>
+            </div>
+            <div id="tableBody" class="tableBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span class="muted">Canvas-based • full dataset • rerunnable</span>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
